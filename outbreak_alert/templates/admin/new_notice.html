@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Publish a notice{% endblock %}
+{% block content %}
+<form method="post" class="panel form">
+  <h1>Publish a notice</h1>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <label>Affected district
+    <select name="district_id" required>
+      <option value="">Choose a district</option>
+      {% for d in districts %}
+        <option value="{{ d.id }}" {{ 'selected' if form.district_id == d.id|string }}>
+          {{ d.name }}, {{ d.state }} ({{ d.subscribers }} subscriber{{ '' if d.subscribers == 1 else 's' }})
+        </option>
+      {% endfor %}
+    </select>
+  </label>
+  <div class="row">
+    <label>Severity
+      <select name="severity" required>
+        {% for s in severities %}<option value="{{ s }}" {{ 'selected' if form.severity == s }}>{{ s|capitalize }}</option>{% endfor %}
+      </select>
+    </label>
+    <label>Applies from
+      <input type="date" name="notice_date" required value="{{ form.notice_date or today }}">
+    </label>
+  </div>
+  <label>Title <input name="title" required maxlength="140" value="{{ form.title }}" placeholder="Dengue cases rising in ward 12"></label>
+  <label>Message <textarea name="body" rows="6" required placeholder="What's happening, who is affected, and what residents should do.">{{ form.body }}</textarea></label>
+  <button class="btn primary">Publish to subscribers</button>
+</form>
+{% endblock %}

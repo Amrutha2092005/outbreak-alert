@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Inbox{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Your notices</h1>
+  <a class="btn" href="{{ url_for('resident.districts') }}">Change districts</a>
+</div>
+
+{% if not has_subs %}
+  <div class="panel empty">
+    <p>You aren't following any districts yet, so no notices can reach you.</p>
+    <a class="btn primary" href="{{ url_for('resident.districts') }}">Choose districts</a>
+  </div>
+{% elif not items %}
+  <div class="panel empty"><p>No notices for your districts. New ones will appear here as soon as they're published.</p></div>
+{% else %}
+  <ul class="notices">
+  {% for n in items %}
+    <li class="notice sev-{{ n.severity }}{{ ' unread' if not n.read_at }}">
+      <div class="notice-meta">
+        <span class="sev">{{ n.severity|capitalize }}</span>
+        <span>{{ n.district }}, {{ n.state }}</span>
+        <time datetime="{{ n.notice_date }}">{{ n.notice_date }}</time>
+      </div>
+      <h2>{{ n.title }}</h2>
+      <p class="body">{{ n.body }}</p>
+      {% if not n.read_at %}
+        <form method="post" action="{{ url_for('resident.mark_read', alert_id=n.alert_id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="btn small-btn">Mark as read</button>
+        </form>
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Notices{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Published notices</h1>
+  <a class="btn primary" href="{{ url_for('admin.new_notice') }}">Publish a notice</a>
+</div>
+
+{% if not notices %}
+  <div class="panel empty"><p>Nothing published yet. Publish the first notice to reach a district's subscribers.</p></div>
+{% else %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Date</th><th>Notice</th><th>District</th><th class="num">Delivered</th><th class="num">Read</th></tr></thead>
+  <tbody>
+  {% for n in notices %}
+    <tr>
+      <td>{{ n.notice_date }}</td>
+      <td><span class="pill sev-{{ n.severity }}">{{ n.severity|capitalize }}</span>
+          <a href="{{ url_for('admin.notice', notice_id=n.id) }}">{{ n.title }}</a></td>
+      <td>{{ n.district }}</td>
+      <td class="num">{{ n.delivered }}</td>
+      <td class="num">{{ n.read_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+
+<h2 class="section-title">Subscribers by district</h2>
+<ul class="district-counts">
+  {% for d in districts %}<li><span>{{ d.name }}, {{ d.state }}</span><strong>{{ d.subscribers }}</strong></li>{% endfor %}
+</ul>
+{% endblock %}

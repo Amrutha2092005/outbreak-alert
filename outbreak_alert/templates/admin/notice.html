@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ notice.title }}{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('admin.dashboard') }}">Back to all notices</a></p>
+<article class="panel notice sev-{{ notice.severity }}">
+  <div class="notice-meta">
+    <span class="sev">{{ notice.severity|capitalize }}</span>
+    <span>{{ notice.district }}, {{ notice.state }}</span>
+    <time datetime="{{ notice.notice_date }}">{{ notice.notice_date }}</time>
+  </div>
+  <h1>{{ notice.title }}</h1>
+  <p class="body">{{ notice.body }}</p>
+  <p class="small muted">Published by {{ notice.author or 'unknown' }} at {{ notice.created_at }} UTC</p>
+</article>
+
+<div class="page-head">
+  <h2>Delivery history</h2>
+  <form method="post" action="{{ url_for('admin.retry', notice_id=notice.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button class="btn">Retry delivery{% if pending %} ({{ pending }} pending){% endif %}</button>
+  </form>
+</div>
+<p class="muted small">Retrying only reaches subscribers who don't have this notice yet. It never sends a duplicate.</p>
+
+{% if not history %}
+  <div class="panel empty"><p>No one has received this notice. The district had no subscribers when it was published.</p></div>
+{% else %}
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Resident</th><th>Email</th><th>Delivered (UTC)</th><th>Read (UTC)</th></tr></thead>
+  <tbody>
+  {% for h in history %}
+    <tr><td>{{ h.name }}</td><td>{{ h.email }}</td><td>{{ h.delivered_at }}</td><td>{{ h.read_at or 'Not yet' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endif %}
+{% endblock %}

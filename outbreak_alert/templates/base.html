@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}OutbreakAlert{% endblock %} | OutbreakAlert</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-head">
+    <a class="brand" href="{{ url_for('index') }}">OutbreakAlert</a>
+    <nav>
+      {% if g.admin %}
+        <a href="{{ url_for('admin.dashboard') }}">Notices</a>
+        <a href="{{ url_for('admin.new_notice') }}">Publish a notice</a>
+      {% elif g.resident %}
+        <a href="{{ url_for('resident.inbox') }}">Inbox</a>
+        <a href="{{ url_for('resident.districts') }}">My districts</a>
+      {% endif %}
+      {% if g.admin or g.resident %}
+        <form method="post" action="{{ url_for('auth.logout') }}" class="inline">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button class="linkish">Log out</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Log in</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="page">
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <p class="flash {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

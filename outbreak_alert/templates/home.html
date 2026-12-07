@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>Health notices for the district you live in</h1>
+  <p class="lede">Choose your district and you'll get every outbreak advisory, warning and emergency notice the health office publishes for it, in one inbox.</p>
+  <div class="cta">
+    <a class="btn primary" href="{{ url_for('auth.register') }}">Create an account</a>
+    <a class="btn" href="{{ url_for('auth.login') }}">Log in</a>
+  </div>
+  <p class="small muted">Health office staff: <a href="{{ url_for('auth.admin_login') }}">administrator login</a></p>
+</section>
+{% endblock %}
